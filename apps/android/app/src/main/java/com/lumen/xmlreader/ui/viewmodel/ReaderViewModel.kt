@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lumen.xmlreader.BuildConfig
 import com.lumen.xmlreader.domain.model.AppUpdateInfo
 import com.lumen.xmlreader.domain.model.XmlDocumentType
 import com.lumen.xmlreader.domain.model.XmlNode
@@ -44,6 +45,8 @@ class ReaderViewModel(
     val updateDownloadState: StateFlow<UpdateDownloadState> = _updateDownloadState.asStateFlow()
 
     fun checkForUpdates(context: Context) {
+        // Play build: no self-update checks (updates come through Play).
+        if (!BuildConfig.SELF_UPDATE_ENABLED) return
         viewModelScope.launch {
             val updateInfo = AppUpdateChecker.checkUpdate(context)
             if (updateInfo != null && updateInfo.isUpdateAvailable) {
@@ -66,6 +69,8 @@ class ReaderViewModel(
     }
 
     fun downloadAndInstallUpdate(context: Context) {
+        // Play build: the in-app updater is disabled.
+        if (!BuildConfig.SELF_UPDATE_ENABLED) return
         val update = _availableUpdate.value ?: return
         if (_updateDownloadState.value.isDownloading) return
 

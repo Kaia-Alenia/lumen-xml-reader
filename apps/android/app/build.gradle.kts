@@ -69,13 +69,26 @@ android {
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+            // GitHub/sideloaded build keeps the in-app self-updater.
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
         }
         release {
             isMinifyEnabled = false
+            // GitHub/sideloaded build keeps the in-app self-updater.
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // Google Play build: same as release, but the in-app self-updater is
+        // disabled (SELF_UPDATE_ENABLED = false) and the
+        // REQUEST_INSTALL_PACKAGES permission is removed by the manifest in
+        // src/play/AndroidManifest.xml. Play forbids self-updates; updates
+        // for this build come through Play only.
+        create("play") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
         }
     }
     compileOptions {
@@ -87,6 +100,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
