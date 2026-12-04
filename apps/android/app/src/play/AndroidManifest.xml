@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play build manifest overlay: removes the REQUEST_INSTALL_PACKAGES
+     permission declared in the main manifest. Play forbids self-updates, so
+     the Play build must not declare it. The GitHub/sideloaded builds
+     (debug/release) keep the permission and the in-app self-updater. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+
+</manifest>
